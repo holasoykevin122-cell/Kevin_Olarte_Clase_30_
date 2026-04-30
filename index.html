@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GLAXON - Tu tienda de fútbol</title>
+
+  <!-- ESTILOS -->
+  <style>
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Arial', sans-serif; }
+  body { background:#0f1f14; color:#fff; line-height:1.6; scroll-behavior:smooth; max-width:1200px; margin:auto; }
+
+  header {
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+    url('https://images.unsplash.com/photo-1518091043644-c1d4457512c6');
+    background-size: cover;
+    padding:100px 20px;
+    text-align:center;
+  }
+
+  .hero h1 { font-size:3em; color:#32ff7e; }
+  .btn-hero {
+    background:#32ff7e;
+    color:#14532d;
+    padding:10px 25px;
+    border-radius:20px;
+    text-decoration:none;
+  }
+
+  nav { text-align:center; margin:20px; }
+  nav button {
+    margin:5px; padding:10px;
+    border:none; border-radius:10px;
+    background:#14532d; color:#32ff7e;
+    cursor:pointer;
+  }
+
+  #productos {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    padding:20px;
+  }
+
+  .producto {
+    background:#1f2937;
+    padding:15px;
+    border-radius:10px;
+    text-align:center;
+  }
+
+  .producto img { width:100%; height:150px; object-fit:contain; }
+
+  button {
+    margin-top:10px;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#32ff7e;
+    cursor:pointer;
+  }
+
+  .carrito-icono {
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#22c55e;
+    padding:12px;
+    border-radius:50%;
+    cursor:pointer;
+  }
+
+  .carrito-dropdown {
+    position:fixed;
+    top:70px;
+    right:20px;
+    width:250px;
+    background:#1f2937;
+    padding:15px;
+    border-radius:10px;
+    display:none;
+  }
+  </style>
+
+  <!-- CHAT N8N -->
+  <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+</head>
+
+<body>
+
+<header>
+  <div class="hero">
+    <h1>GLAXON</h1>
+    <p>Viste tu pasión ⚽</p>
+    <a href="#productos-section" class="btn-hero">Ver productos</a>
+  </div>
+</header>
+
+<nav id="filtros"></nav>
+
+<div class="carrito-icono" onclick="toggleCarrito()">🛒</div>
+
+<div id="carrito-dropdown" class="carrito-dropdown">
+  <h3>Carrito</h3>
+  <ul id="lista-carrito"></ul>
+  <p>Total: <span id="total">$0</span></p>
+  <button onclick="vaciarCarrito()">Vaciar</button>
+</div>
+
+<section id="productos-section">
+  <h2 style="text-align:center;">Productos</h2>
+  <div id="productos"></div>
+</section>
+
+<!-- SCRIPT PRINCIPAL -->
+<script>
+const productos = [
+ {nombre:"Balón Pro", precio:60000, categoria:"Balones", imagen:"https://i.imgur.com/ORgclXZ.png"},
+ {nombre:"Uniforme", precio:80000, categoria:"Ropa", imagen:"https://i.imgur.com/cuX7ggP.png"},
+ {nombre:"Tenis", precio:150000, categoria:"Calzado", imagen:"https://i.imgur.com/sM9J8CL.png"}
+];
+
+let carrito = [];
+
+function formatear(n){ return n.toLocaleString("es-CO"); }
+
+function mostrarProductos(lista){
+  const cont = document.getElementById("productos");
+  cont.innerHTML="";
+
+  lista.forEach(p=>{
+    const div=document.createElement("div");
+    div.className="producto";
+
+    div.innerHTML=`
+      <img src="${p.imagen}">
+      <h3>${p.nombre}</h3>
+      <p>$${formatear(p.precio)}</p>
+      <button>Agregar</button>
+    `;
+
+    div.querySelector("button").onclick=()=>{
+      carrito.push(p);
+      actualizarCarrito();
+    };
+
+    cont.appendChild(div);
+  });
+}
+
+function actualizarCarrito(){
+  const lista=document.getElementById("lista-carrito");
+  lista.innerHTML="";
+  let total=0;
+
+  carrito.forEach(p=>{
+    total+=p.precio;
+    const li=document.createElement("li");
+    li.textContent=p.nombre;
+    lista.appendChild(li);
+  });
+
+  document.getElementById("total").innerText="$"+formatear(total);
+}
+
+function vaciarCarrito(){
+  carrito=[];
+  actualizarCarrito();
+}
+
+function toggleCarrito(){
+  const c=document.getElementById("carrito-dropdown");
+  c.style.display = c.style.display==="block"?"none":"block";
+}
+
+function crearFiltros(){
+  const nav=document.getElementById("filtros");
+  const cats=["Todos",...new Set(productos.map(p=>p.categoria))];
+
+  cats.forEach(cat=>{
+    const btn=document.createElement("button");
+    btn.textContent=cat;
+
+    btn.onclick=()=>{
+      mostrarProductos(cat==="Todos"?productos:productos.filter(p=>p.categoria===cat));
+    };
+
+    nav.appendChild(btn);
+  });
+}
+
+crearFiltros();
+mostrarProductos(productos);
+</script>
+
+<!-- CHAT N8N SCRIPT -->
+<script type="module">
+import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+createChat({
+  webhookUrl: 'https://nxxcar.app.n8n.cloud/webhook/e8836f9d-28d8-47b3-bd44-b5a3567227be/chat'
+});
+</script>
+
+</body>
+</html>
